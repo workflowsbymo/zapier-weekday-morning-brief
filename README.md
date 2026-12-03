@@ -1,21 +1,34 @@
-# My First Project
+# Weekday Morning Brief
 
-Version-controlled backups of my live Zapier automations. Each workflow lives under
-`zapier/<name>/` with its source (`workflow.ts`) and a README describing the trigger,
-flow, apps, and IDs.
+A durable Zapier workflow that emails Moses a daily brief every weekday morning.
 
-> **Note:** these are snapshots for version control. Editing a `workflow.ts` here does
-> **not** change the live Zap — update it in the Zapier editor (or re-publish via MCP)
-> to deploy changes.
+## Status
+- **Live:** enabled
+- **Visibility:** private
+- **Workflow ID:** `01a236a5-9bc5-7264-ab35-37bde104c601`
+- **Editor:** https://zapier.com/workflow/01a236a5-9bc5-7264-ab35-37bde104c601
 
-## Workflows
+## Trigger
+- **Schedule** (`ScheduleCLIAPI@1.7.0`), every day, weekends excluded.
+- Stored as `6:00 AM` with `timezone_override: UTC` — i.e. 7:00 AM Africa/Lagos (WAT, UTC+1).
 
-| Workflow | What it does | Trigger | Status |
-|---|---|---|---|
-| [Weekday Morning Brief](zapier/weekday-morning-brief/) | Emails a daily brief (today's calendar, what's coming up, last-24h inbox) | Schedule — weekdays, 7:00 AM WAT | 🟢 Live |
-| [Customer-Inquiry Workflow](zapier/customer-inquiry-workflow/) | Logs form inquiries to a Sheet, then (after 30 min) sends budget-branched emails to the customer and an internal lead alert | New Google Forms response | 🟢 Live |
+## Flow
+1. **capture-today** — current date in `Africa/Lagos`.
+2. **fetch-calendar** — Google Calendar events (primary calendar, now → +2 days).
+3. **fetch-emails** — Gmail inbox from the last 24h, excluding Promotions/Social.
+4. **send-brief** — composes and emails one plain-text brief to `mosesokoroafor96@gmail.com`:
+   - **TODAY** — today's events
+   - **COMING UP** — next events (up to 10)
+   - **INBOX (last 24h)** — recent emails (up to 5)
 
-## Stack
+## Apps / connections
+- Google Calendar (`GoogleCalendarCLIAPI`)
+- Gmail / Google Mail V2 (`GoogleMailV2CLIAPI`)
 
-- [Zapier durable workflows](https://zapier.com) (TypeScript, `@zapier/zapier-sdk`)
-- Google Workspace: Calendar, Gmail, Sheets, Forms
+## Dependencies
+- `@zapier/zapier-sdk` `0.130.1`
+- `zod` `4.6.7`
+- `zapier-durable` runtime `0.16.0`
+
+## Notes
+Code snapshot for version control only. Editing `workflow.ts` here does **not** change the live Zap — update it in the Zapier editor (or re-publish via MCP) to deploy changes.
